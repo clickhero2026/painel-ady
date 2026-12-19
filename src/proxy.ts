@@ -20,7 +20,9 @@ import { encerrarSessao, passouDoMaximo } from "@/lib/sessao";
  * Também põe a CSP com nonce em toda página.
  */
 
-const ROTAS_PUBLICAS = ["/login", "/api/auth/"];
+// /api/integracao/: chamadas de outros sistemas, sem sessão. Cada rota
+// confere o próprio token (ex. src/app/api/integracao/ady/leads/route.ts).
+const ROTAS_PUBLICAS = ["/login", "/api/auth/", "/api/integracao/"];
 
 function ehPublica(caminho: string): boolean {
   return ROTAS_PUBLICAS.some((rota) => caminho === rota || caminho.startsWith(rota.endsWith("/") ? rota : `${rota}/`));

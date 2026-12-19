@@ -18,6 +18,7 @@ import { botao } from "@/components/ui/estilos";
 import { MENSAGEM_WHATSAPP, MENSAGEM_WHATSAPP_MANUAL, VALIDADE_LINK_ATIVACAO_DIAS } from "@/config/contato";
 import { ETAPA_PERDIDO, posicaoDaEtapa, rotuloEtapaComercial, rotuloMotivo } from "@/config/pipeline";
 import { anotacoesDe, podeAnotar, type Anotacao } from "@/lib/anotacoes";
+import { emailDeMentira, pedidosDoAdy } from "@/lib/leadsDoAdy";
 import { podeApagarLead } from "@/lib/apagarLead";
 import { rotuloEtapa } from "@/lib/etapas";
 import {
@@ -74,9 +75,10 @@ export default async function PaginaFicha({ params, searchParams }: PageProps<"/
   // Histórico e anotações do lead e dos cadastros mesclados nele.
   const ids = [lead.id, ...mesclados.map((m) => m.id)];
   const nomeDoMesclado = new Map(mesclados.map((m) => [m.id, m.nome]));
-  const [historico, anotacoes] = await Promise.all([
+  const [historico, anotacoes, pedidosAdy] = await Promise.all([
     historicoDeEtapas(ids),
     podeAnotar(usuario.papel) ? anotacoesDe(ids) : ([] as Anotacao[]),
+    pedidosDoAdy(ids),
   ]);
   const sugerirReuniao =
     lead.agendado_em !== null &&
@@ -237,6 +239,30 @@ export default async function PaginaFicha({ params, searchParams }: PageProps<"/
           <Bloco titulo="Anotações internas">
             <NovaAnotacao leadId={lead.id} />
             <ListaDeAnotacoes anotacoes={anotacoes} nomeDoMesclado={nomeDoMesclado} />
+          </Bloco>
+        )}
+
+        {pedidosAdy.length > 0 && (
+          <Bloco titulo="Pedidos pelo app ady">
+            <p className="mb-4 text-sm text-texto-suave">
+              A pessoa pediu para falar com um especialista dentro do app ady.
+              {emailDeMentira(lead.email) && " Pediu sem e-mail: o e-mail desta ficha é só um marcador e não recebe nada."}
+            </p>
+            <ol className="space-y-4">
+              {pedidosAdy.map((p) => (
+                <li key={p.id_externo} className="rounded-lg border border-borda bg-superficie p-4">
+                  <Campos
+                    linhas={[
+                      ["Quando pediu", formatarDataHora(p.pedido_em ?? p.recebido_em)],
+                      ["De onde veio", p.origem_detalhe],
+                      ["Instagram", p.instagram ? `@${p.instagram}` : null],
+                      ["Ramo", p.ramo],
+                    ]}
+                  />
+                  {p.observacoes && <p className="mt-3 whitespace-pre-line wrap-anywhere text-sm">{p.observacoes}</p>}
+                </li>
+              ))}
+            </ol>
           </Bloco>
         )}
 

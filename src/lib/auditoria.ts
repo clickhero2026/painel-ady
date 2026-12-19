@@ -27,7 +27,8 @@ export type AcaoAuditoria =
   | "mesclar_leads"
   | "desfazer_mescla"
   | "criar_lead"
-  | "apagar_lead";
+  | "apagar_lead"
+  | "receber_lead_ady";
 
 export async function registrarAuditoria(
   evento: {

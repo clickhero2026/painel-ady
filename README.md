@@ -106,4 +106,15 @@ falam do SQL Editor do Neon, da época em que o banco estava lá).
 Ordem num banco novo: `20261028_painel_base.sql`, `20261103_painel_pipeline.sql`,
 os três arquivos de `db/grants/` e, por último, `20261118_super_admin.sql`
 (papel `super_admin`, travas no banco e o `GRANT DELETE` para apagar lead;
-termina com SELECTs de conferência).
+termina com SELECTs de conferência) e `20261219_leads_do_app_ady.sql`
+(pedidos do app ady e os GRANTs deles).
+
+## Integração com o app ady
+
+`POST /api/integracao/ady/leads` recebe os leads do "Falar com especialista"
+do app ady (regra em `src/lib/leadsDoAdy.ts`). Não usa sessão: o app manda
+`Authorization: Bearer <CRM_LEADS_TOKEN>` (o mesmo valor configurado aqui e
+no app). Sem a variável, a rota responde 503. Cada pedido (`id_externo`)
+grava uma vez só; e-mail que já existe soma o pedido ao lead; sem e-mail, o
+lead ganha um endereço `@sem-email.invalid` (nunca entrega). Os dados do
+pedido aparecem na ficha, no bloco "Pedidos pelo app ady".

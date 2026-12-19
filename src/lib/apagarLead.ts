@@ -15,7 +15,7 @@ import { ehSuperAdmin, type Papel } from "./papeis";
  *   principal soltaria os duplicados (a mescla cai em cascata) e eles
  *   voltariam às listas e contagens sem ninguém pedir.
  * - O que depende do lead (responsável, etapa, histórico de etapas,
- *   anotações, mescla) sai pelo ON DELETE CASCADE das chaves estrangeiras,
+ *   anotações, mescla, pedidos do app ady) sai pelo ON DELETE CASCADE das chaves estrangeiras,
  *   que roda com os direitos do dono do banco: o painel_app só precisa de
  *   DELETE em teste7d_inscricoes. Depois do DELETE, a função confere, na
  *   mesma transação, que nada ficou apontando para o lead; se ficou, tudo
@@ -47,6 +47,7 @@ export const DEPENDENTES_DO_LEAD = [
   ["painel_lead_anotacao", "lead_id"],
   ["painel_lead_mescla", "duplicado_id"],
   ["painel_lead_mescla", "principal_id"],
+  ["painel_lead_pedido_ady", "lead_id"],
 ] as const;
 
 export interface LeadApagado {

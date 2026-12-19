@@ -63,6 +63,9 @@ export async function recriarBanco(urlDono: string): Promise<void> {
   // Roda duas vezes de propósito: tem de ser idempotente.
   await banco.query(ler("db/migrations/20261118_super_admin.sql"));
   await banco.query(ler("db/migrations/20261118_super_admin.sql"));
+  // Leads do app ady (também idempotente).
+  await banco.query(ler("db/migrations/20261219_leads_do_app_ady.sql"));
+  await banco.query(ler("db/migrations/20261219_leads_do_app_ady.sql"));
   await banco.end();
 }
 
@@ -82,7 +85,7 @@ export function criarConsultaDono(urlDono: string) {
 /** Esvazia todas as tabelas (do painel e de cadastros) entre um teste e outro. */
 export async function limparTabelas(consultar: (sql: string) => Promise<unknown>): Promise<void> {
   await consultar(
-    `TRUNCATE painel_lead_mescla, painel_lead_anotacao, painel_lead_etapa_historico, painel_lead_etapa,
+    `TRUNCATE painel_lead_pedido_ady, painel_lead_mescla, painel_lead_anotacao, painel_lead_etapa_historico, painel_lead_etapa,
               painel_auditoria, painel_lead_responsavel, painel_auth_account, painel_auth_session,
               painel_auth_verification, painel_auth_rate_limit, painel_auth_user, painel_usuarios,
               teste7d_inscricoes
