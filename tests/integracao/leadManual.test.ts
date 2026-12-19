@@ -300,12 +300,13 @@ describe("estatísticas", () => {
 });
 
 describe("banco e limite", () => {
-  it("painel_app só insere nome, e-mail, WhatsApp e utm_source (o resto é DEFAULT)", async () => {
+  // utm_medium e utm_campaign também podem desde 20261219_leads_do_app_ady.sql (leads do app ady).
+  it("painel_app só insere nome, e-mail, WhatsApp e utm_source/medium/campaign (o resto é DEFAULT)", async () => {
     await expect(
       db().query("INSERT INTO teste7d_inscricoes (nome, email, whatsapp, status) VALUES ('A B', 'x@y.com', '5585999999999', 'agendado')"),
     ).rejects.toThrow(/permission denied/);
     await expect(
-      db().query("INSERT INTO teste7d_inscricoes (nome, email, whatsapp, utm_campaign) VALUES ('A B', 'x@y.com', '5585999999999', 'c')"),
+      db().query("INSERT INTO teste7d_inscricoes (nome, email, whatsapp, utm_content) VALUES ('A B', 'x@y.com', '5585999999999', 'c')"),
     ).rejects.toThrow(/permission denied/);
     await expect(
       db().query("INSERT INTO teste7d_inscricoes (nome, email, whatsapp, token_retomada) VALUES ('A B', 'x@y.com', '5585999999999', 'abc')"),
